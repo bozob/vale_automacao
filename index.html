@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vale Automação</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fff0f6, #f3e8ff);
+      color: #3a2a4a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      transition: background 0.6s ease;
+    }
+    .card {
+      background: #ffffffee;
+      max-width: 420px;
+      width: 90%;
+      padding: 32px 28px 36px;
+      border-radius: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    h1 { margin: 0 0 10px; font-size: 2rem; }
+    p { font-size: 1rem; line-height: 1.6; }
+    .chem {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      font-size: 1.6rem;
+    }
+    button {
+      border: none;
+      background: linear-gradient(135deg, #ff8fab, #c77dff);
+      color: #fff;
+      font-size: 1rem;
+      padding: 14px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      margin-top: 14px;
+    }
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0,0,0,0.2);
+    }
+    .note { margin-top: 18px; font-size: 0.85rem; opacity: 0.75; }
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+      animation: pop 900ms ease-out forwards;
+    }
+    @keyframes pop {
+      0% { transform: scale(0); opacity: 1; }
+      70% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(1.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="chem">🧪 🎧 ✨</div>
+    <h1>Vale Automação</h1>
+    <p style="opacity:0.85; font-size:0.95rem">Para Sthefany Santana</p>
+    <p>
+      Este vale garante <strong>uma automação futura</strong> 😄<br><br>
+      Pode ser algo útil, algo estranho ou algo totalmente desnecessário —
+      mas com certeza vai misturar lógica, criatividade
+      e uma energia meio laboratório, meio pista de rave.
+    </p>
+    <button id="reactionBtn">Iniciar reação química</button>
+    <br><br>
+    <button id="musicBtn">▶ Música</button>
+    <br><br>
+    
+    <br><br>
+    <button id="formBtn" style="background:linear-gradient(135deg,#60a5fa,#34d399)">Solicitar automação</button><br>
+    <!-- musicBtn duplicado removido -->
+    <div class="note">Válido enquanto este QR existir ✨</div>
+
+  <!-- MODAL FORMULÁRIO -->
+  <div id="modal" style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:10;">
+    <div style="background:#fff;border-radius:20px;padding:24px 22px;width:90%;max-width:360px;box-shadow:0 20px 40px rgba(0,0,0,.25);text-align:left;">
+      <h3 style="margin-top:0">🧪 Pedido de Automação</h3>
+      <label style="font-size:.9rem">Título da automação</label>
+      <input id="autoTitle" placeholder="Ex: Organizador de tarefas" style="width:100%;margin:6px 0 14px;padding:10px;border-radius:10px;border:1px solid #ddd;font-family:Poppins" />
+
+      <label style="font-size:.9rem">O que ela precisa fazer?</label>
+      <textarea id="autoFunc" rows="4" placeholder="Descreva a função da automação" style="width:100%;margin:6px 0 16px;padding:10px;border-radius:10px;border:1px solid #ddd;font-family:Poppins"></textarea>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button id="closeModal" style="background:#e5e7eb;color:#111">Cancelar</button>
+        <button id="submitAuto">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================
+    // BOTÕES E INTERAÇÕES (VERSÃO CORRIGIDA)
+    // ==========================
+
+    // --- PALETAS ---
+    var palettes = [
+      ['#fff0f6', '#f3e8ff'],
+      ['#fdf2f8', '#ede9fe'],
+      ['#fce7f3', '#f5d0fe'],
+      ['#fae8ff', '#ffe4e6']
+    ];
+
+    // --- AUDIO CONTEXTO ---
+    var audioCtx;
+    var isPlaying = false;
+    var loopTimer;
+    var step = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    // --- SOM LOFI ANIMADO ---
+    function kick(t){
+      var o=audioCtx.createOscillator(); var g=audioCtx.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(90,t); o.frequency.exponentialRampToValueAtTime(50,t+0.15);
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.4,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.3);
+      o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+0.35);
+    }
+
+    function snare(t){
+      var b=audioCtx.createBuffer(1,audioCtx.sampleRate*0.15,audioCtx.sampleRate);
+      var d=b.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*0.4;
+      var s=audioCtx.createBufferSource(); s.buffer=b;
+      var g=audioCtx.createGain(); g.gain.value=0.18;
+      s.connect(g); g.connect(audioCtx.destination); s.start(t); s.stop(t+0.2);
+    }
+
+    function hihat(t){
+      var b=audioCtx.createBuffer(1,audioCtx.sampleRate*0.05,audioCtx.sampleRate);
+      var d=b.getChannelData(0); for(var i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*0.2;
+      var s=audioCtx.createBufferSource(); s.buffer=b;
+      var g=audioCtx.createGain(); g.gain.value=0.08;
+      s.connect(g); g.connect(audioCtx.destination); s.start(t); s.stop(t+0.1);
+    }
+
+    function startMusic(){
+      if(isPlaying) return;
+      ensureAudio();
+      isPlaying=true; step=0;
+      loopTimer=setInterval(function(){
+        var now=audioCtx.currentTime;
+        if(step%4===0) kick(now);
+        if(step%8===4) snare(now);
+        if(step%2===1) hihat(now);
+        step=(step+1)%16;
+      },60000/82/4);
+    }
+
+    // --- EFEITO VISUAL ---
+    // --- EFEITO VISUAL (REAÇÃO QUÍMICA) ---
+    function magic(){
+      var p=palettes[Math.floor(Math.random()*palettes.length)];
+      document.body.style.background='linear-gradient(135deg,'+p[0]+','+p[1]+')';
+
+      var symbols = ['🫧','✨','🧪','🎧','💥'];
+      for(var i=0;i<20;i++){
+        var s=document.createElement('div');
+        s.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+        s.style.position='fixed';
+        s.style.left=Math.random()*window.innerWidth+'px';
+        s.style.top=(window.innerHeight-40)+'px';
+        s.style.fontSize=(18+Math.random()*20)+'px';
+        s.style.animation='pop 900ms ease-out forwards';
+        document.body.appendChild(s);
+        setTimeout(function(el){return()=>el.remove();}(s),900);
+      }
+    }
+
+    // --- FORMULÁRIO ---
+    function openForm(){ document.getElementById('modal').style.display='flex'; }
+    function closeForm(){ document.getElementById('modal').style.display='none'; }
+
+    function submitForm(){
+      var title=document.getElementById('autoTitle').value;
+      var func=document.getElementById('autoFunc').value;
+      var subject=encodeURIComponent(title||'Pedido de automação');
+      var body=encodeURIComponent(func||'Descrição da automação');
+      window.location.href='mailto:everton_duff@hotmail.com?subject='+subject+'&body='+body;
+    }
+
+    // --- LIGAÇÕES ---
+    window.addEventListener('load',function(){
+      document.getElementById('reactionBtn').onclick=magic;
+      document.getElementById('musicBtn').onclick=function(){
+        if(!isPlaying){ startMusic(); this.textContent='⏸ Música'; }
+        else{ clearInterval(loopTimer); isPlaying=false; this.textContent='▶ Música'; }
+      };
+      document.getElementById('formBtn').onclick=openForm;
+      document.getElementById('closeModal').onclick=closeForm;
+      document.getElementById('submitAuto').onclick=submitForm;
+    });
+  </script>
+</body>
+</html>
